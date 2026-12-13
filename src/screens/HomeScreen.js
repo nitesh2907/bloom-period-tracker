@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, H, P, Row, Title } from '../components/ui';
 import ShopButtons from '../components/ShopButtons';
 import { C } from '../theme';
@@ -93,14 +93,20 @@ export default function HomeScreen({ stats, goTo }) {
 
       <Row style={{ alignItems: 'stretch' }}>
         <Card style={s.stat}>
+          <Pressable style={s.statIn} onPress={() => goTo('calendar')} accessibilityLabel="Change cycle length">
           <IconBadge name="sync" size={18} box={34} />
           <Text style={s.statNum}>{stats.avgCycle}</Text>
           <Text style={s.statLabel}>day cycle{stats.customCycle ? ' (yours)' : stats.hasHistory ? ' (avg)' : ' (default)'}</Text>
+          <Text style={s.edit}>Change</Text>
+          </Pressable>
         </Card>
         <Card style={s.stat}>
+          <Pressable style={s.statIn} onPress={() => goTo('calendar')} accessibilityLabel="Change period length">
           <IconBadge name="water" size={18} box={34} />
           <Text style={s.statNum}>{stats.avgPeriod}</Text>
           <Text style={s.statLabel}>day period{stats.customPeriod ? ' (yours)' : ''}</Text>
+          <Text style={s.edit}>Change</Text>
+          </Pressable>
         </Card>
         <Card style={s.stat}>
           <IconBadge name="heart-circle" size={18} box={34} />
@@ -150,6 +156,8 @@ export default function HomeScreen({ stats, goTo }) {
           <Button small icon="add" label="Add past periods" onPress={() => goTo('calendar')} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
         </Card>
       )}
+      {status.kind !== 'period' && <Cravings compact />}
+
       <Row style={{ justifyContent: 'center', gap: 6 }}>
         <Icon name="lock-closed" size={13} color={C.sub} />
         <P style={{ fontSize: 12 }}>Predictions are estimates. Your data stays on this phone.</P>
@@ -170,6 +178,8 @@ const s = StyleSheet.create({
   caption: { marginTop: 14, color: C.plum, fontWeight: '600', textAlign: 'center' },
   stat: { flex: 1, padding: 14, alignItems: 'center', gap: 4 },
   statNum: { fontSize: 26, fontWeight: '800', color: C.plum },
+  statIn: { alignItems: 'center', gap: 4 },
+  edit: { fontSize: 11, color: C.rose, fontWeight: '800' },
   statLabel: { fontSize: 12, color: C.sub, textAlign: 'center' },
   gapRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9, borderTopWidth: 1, borderTopColor: C.line },
   gapDates: { color: C.ink, fontSize: 15 },

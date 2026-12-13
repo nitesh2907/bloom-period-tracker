@@ -41,6 +41,15 @@ export async function openLink(url) {
   }
 }
 
+// Try the installed app first (e.g. zomato://); if that fails, open the website (which also opens the app when installed).
+export async function openApp(appUrl, webUrl) {
+  try {
+    await Linking.openURL(appUrl);
+  } catch {
+    openLink(webUrl);
+  }
+}
+
 export const callNumber = (phone) => openLink(`tel:${phone.replace(/[^\d+]/g, '')}`);
 
 export function whatsapp(phone) {

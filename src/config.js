@@ -20,3 +20,9 @@ export const SHOPS = [
 
 // Restaurant food delivery (for her cravings). Opens the Swiggy app if installed.
 export const FOOD_ORDER_URL = (q) => `https://www.swiggy.com/search?query=${encodeURIComponent(q)}`;
+
+// "Order food" buttons: open the Zomato / Swiggy app straight away (website if the app isn't installed).
+export const FOOD_APPS = [
+  { id: 'zomato', name: 'Zomato', color: '#E23744', app: 'zomato://', web: 'https://www.zomato.com/' },
+  { id: 'swiggy', name: 'Swiggy', color: '#FC8019', app: 'swiggy://', web: 'https://www.swiggy.com/' },
+];

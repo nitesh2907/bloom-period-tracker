@@ -7,6 +7,7 @@ import { useStore } from '../store';
 import { endPeriod, removePeriod, startPeriod } from '../actions';
 import Icon from '../components/Icon';
 import CycleSettings from '../components/CycleSettings';
+import { FLOW_NAME, entriesOf, prettyTime } from '../flow';
 import { periodDaySet, periodLength, predictedDaySet, sortedPeriods } from '../cycle';
 
 const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -125,7 +126,7 @@ export default function CalendarScreen({ stats, goTo }) {
         <H icon="today">{pretty(selected, true)}</H>
         {log && (
           <P style={{ marginBottom: 10 }}>
-            Flow: {log.flow ? log.flow.replace('_', ' ') : '–'} · Pain: {log.pain ?? 0}/10
+            Flow: {entriesOf(log).length > 1 ? entriesOf(log).map((e) => `${FLOW_NAME[e.flow]}${e.time ? ' ' + prettyTime(e.time) : ''}`).join(', ') : log.flow ? FLOW_NAME[log.flow] : '–'} · Pain: {log.pain ?? 0}/10
             {log.symptoms?.length ? ` · ${log.symptoms.join(', ')}` : ''}
             {log.note ? `\nNote: ${log.note}` : ''}
           </P>

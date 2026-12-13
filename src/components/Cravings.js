@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Card, Field, H, P, Row } from './ui';
 import ShopButtons from './ShopButtons';
+import FoodButtons from './FoodButtons';
 import SavedChip from './SavedChip';
 import { useStore, newId } from '../store';
 import { openLink } from '../actions';
@@ -10,15 +11,13 @@ import { FOOD_ORDER_URL } from '../config';
 const IDEAS = ['Dark chocolate', 'Ice cream', 'Chips', 'Hot chocolate', 'Momos', 'Pizza'];
 
 // Her saved food cravings. Tap one → order it from Blinkit / Instamart / Zepto / BigBasket or Swiggy.
-// compact = only her saved list (used on Home during a period).
+// compact = Zomato/Swiggy buttons + her saved list, no editing (used on Home).
 export default function Cravings({ compact }) {
   const { data, update } = useStore();
   const list = data.cravings || [];
   const [text, setText] = useState('');
   const [pick, setPick] = useState(null);
-  const chosen = list.find((c) => c.id === pick) || (compact ? list[0] : null);
-
-  if (compact && list.length === 0) return null;
+  const chosen = list.find((c) => c.id === pick) || null;
 
   const add = (name) => {
     const n = (name ?? text).trim();
@@ -40,12 +39,17 @@ export default function Cravings({ compact }) {
 
   return (
     <Card tone={compact ? 'peach' : undefined}>
-      <H icon="ice-cream">{compact ? 'Craving something?' : 'My food cravings'}</H>
+      <H icon="ice-cream">Craving something?</H>
+      <P style={{ marginBottom: 12 }}>Order anything you feel like eating – it opens the app directly.</P>
+      <FoodButtons />
+
       {!compact && (
-        <P style={{ marginBottom: 12 }}>
-          Save the food you crave during your period. Tap one to get it delivered.
-        </P>
+        <>
+          <H icon="heart" style={{ marginTop: 18, fontSize: 15 }}>My favourite cravings (optional)</H>
+          <P style={{ marginBottom: 12, fontSize: 13 }}>Save snacks you often want, like chocolate or ice cream, to order them in 10 minutes.</P>
+        </>
       )}
+      {compact && list.length > 0 && <View style={{ height: 14 }} />}
 
       {list.length > 0 && (
         <Row style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>

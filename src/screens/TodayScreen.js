@@ -7,11 +7,13 @@ import { FLOWS, SYMPTOMS, getAdvice, recentPainWarning } from '../health';
 import { addDays, parseTyped, pretty, todayKey } from '../dates';
 import { useStore } from '../store';
 import Icon from '../components/Icon';
+import FlowLog from '../components/FlowLog';
+import FlowPattern from '../components/FlowPattern';
 
 const PAIN_FACES = ['happy', 'happy', 'outline', 'outline', 'neutral', 'neutral', 'confused', 'sad', 'frown', 'cry', 'cry'].map((f) => `mci:emoticon-${f === 'outline' ? '' : f + '-'}outline`.replace('--', '-'));
 const painColor = (n) => (n >= 8 ? C.redInk : n >= 5 ? C.rose : n > 0 ? '#F4A3B3' : C.mintInk);
 
-export default function TodayScreen({ goTo, logDate, setLogDate }) {
+export default function TodayScreen({ goTo, logDate, setLogDate, stats }) {
   const { data, update } = useStore();
   const today = todayKey();
   const day = logDate && logDate <= today ? logDate : today;
@@ -82,14 +84,9 @@ export default function TodayScreen({ goTo, logDate, setLogDate }) {
         </Row>
       </Card>
 
-      <Card>
-        <H icon="water">Blood flow</H>
-        <View style={s.wrapRow}>
-          {FLOWS.map((f) => (
-            <Chip key={f.id} label={f.label} sub={f.hint} selected={log.flow === f.id} onPress={() => setLog({ flow: log.flow === f.id ? null : f.id })} />
-          ))}
-        </View>
-      </Card>
+      <FlowLog log={log} setLog={setLog} isToday={isToday} day={day} />
+
+      <FlowPattern logs={data.logs} periods={data.periods} avgPeriod={stats.avgPeriod} onOpenDay={goDay} />
 
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
