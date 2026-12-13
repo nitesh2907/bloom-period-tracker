@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SHOPS } from '../config';
 import { openLink } from '../actions';
+import { C, shadow } from '../theme';
 import Icon from './Icon';
 
 export default function ShopButtons({ product }) {
@@ -11,17 +12,17 @@ export default function ShopButtons({ product }) {
         <Pressable
           key={shop.id}
           onPress={() => openLink(shop.url(product))}
-          style={({ pressed }) => [s.btn, { backgroundColor: shop.color }, pressed && { opacity: 0.7 }]}
+          style={({ pressed }) => [s.btn, { borderColor: shop.color }, pressed && { opacity: 0.7, transform: [{ scale: 0.98 }] }]}
           accessibilityRole="button"
           accessibilityLabel={`Order ${product} on ${shop.name}`}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Icon name="cart" size={18} color={shop.text} />
-            <Text style={[s.name, { color: shop.text }]}>{shop.name}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
-            <Icon name="flash" size={12} color={shop.text} />
-            <Text style={[s.sub, { color: shop.text }]}>Order in ~10 min</Text>
+          <Image source={shop.logo} style={s.logo} resizeMode="contain" />
+          <View style={{ flex: 1 }}>
+            <Text style={s.name} numberOfLines={1} adjustsFontSizeToFit>{shop.name}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
+              <Icon name="flash" size={11} color={C.sub} />
+              <Text style={s.sub}>~10 min</Text>
+            </View>
           </View>
         </Pressable>
       ))}
@@ -31,7 +32,11 @@ export default function ShopButtons({ product }) {
 
 const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  btn: { flexGrow: 1, flexBasis: '45%', borderRadius: 16, paddingVertical: 14, paddingHorizontal: 14 },
-  name: { fontSize: 16, fontWeight: '800' },
-  sub: { fontSize: 12, opacity: 0.85 },
+  btn: {
+    flexGrow: 1, flexBasis: '45%', flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: C.card, borderRadius: 16, borderWidth: 1.5, padding: 10, ...shadow,
+  },
+  logo: { width: 44, height: 44, borderRadius: 11 },
+  name: { fontSize: 14, fontWeight: '800', color: C.ink },
+  sub: { fontSize: 11, color: C.sub },
 });

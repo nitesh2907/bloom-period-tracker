@@ -131,7 +131,8 @@ section{padding:84px 0}
 .gap-result b{font-family:Fraunces,serif;font-size:2.2rem;display:block;line-height:1.1}
 .gap-result small{opacity:.8}
 .shops{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.shop{border-radius:14px;padding:14px;font-weight:700;text-align:center;font-size:.95rem}
+.shop{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--c);border-radius:14px;padding:10px;font-weight:700;font-size:.92rem;color:#2B1A22;box-shadow:0 4px 12px rgba(91,42,75,.08)}
+.shop img{width:42px;height:42px;border-radius:10px;flex:none}
 .stock{display:flex;justify-content:space-between;align-items:center;background:var(--amber);color:var(--amber-ink);border-radius:18px;padding:16px 18px;font-weight:700}
 .stock b{font-family:Fraunces,serif;font-size:1.8rem}
 .alt{background:linear-gradient(180deg,rgba(253,229,233,.0),rgba(253,229,233,.55) 50%,rgba(253,229,233,0))}
@@ -273,10 +274,10 @@ footer a{color:var(--sub)}
       <div class="stock"><span>Pads left</span><b>2</b></div>
       <p class="note" style="margin:14px 0 0">Running low. Order now and it reaches you in about 10 minutes:</p>
       <div class="shops">
-        <div class="shop" style="background:#F8CB46;color:#1A1A1A">Blinkit</div>
-        <div class="shop" style="background:#FC8019;color:#fff">Swiggy Instamart</div>
-        <div class="shop" style="background:#5E1A8C;color:#fff">Zepto</div>
-        <div class="shop" style="background:#84C225;color:#1A1A1A">BigBasket</div>
+        <div class="shop" style="--c:#F8CB46"><img src="assets/shops/blinkit.png" alt="" width="42" height="42">Blinkit</div>
+        <div class="shop" style="--c:#FC8019"><img src="assets/shops/instamart.png" alt="" width="42" height="42">Swiggy Instamart</div>
+        <div class="shop" style="--c:#5E1A8C"><img src="assets/shops/zepto.png" alt="" width="42" height="42">Zepto</div>
+        <div class="shop" style="--c:#84C225"><img src="assets/shops/bigbasket.png" alt="" width="42" height="42">BigBasket</div>
       </div>
     </div>
     <div class="reveal">

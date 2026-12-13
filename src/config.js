@@ -12,8 +12,8 @@ export const APP_STORE_URL = 'https://apps.apple.com/app/id0000000000';
 
 // Quick-commerce apps for ordering pads. Opening these links opens the app if it is installed.
 export const SHOPS = [
-  { id: 'blinkit', name: 'Blinkit', color: '#F8CB46', text: '#1A1A1A', url: (q) => `https://blinkit.com/s/?q=${encodeURIComponent(q)}` },
-  { id: 'instamart', name: 'Swiggy Instamart', color: '#FC8019', text: '#FFFFFF', url: (q) => `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(q)}` },
-  { id: 'zepto', name: 'Zepto', color: '#5E1A8C', text: '#FFFFFF', url: (q) => `https://www.zeptonow.com/search?query=${encodeURIComponent(q)}` },
-  { id: 'bbnow', name: 'BigBasket', color: '#84C225', text: '#1A1A1A', url: (q) => `https://www.bigbasket.com/ps/?q=${encodeURIComponent(q)}` },
+  { id: 'blinkit', logo: require('../assets/shops/blinkit.png'), name: 'Blinkit', color: '#F8CB46', text: '#1A1A1A', url: (q) => `https://blinkit.com/s/?q=${encodeURIComponent(q)}` },
+  { id: 'instamart', logo: require('../assets/shops/instamart.png'), name: 'Swiggy Instamart', color: '#FC8019', text: '#FFFFFF', url: (q) => `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(q)}` },
+  { id: 'zepto', logo: require('../assets/shops/zepto.png'), name: 'Zepto', color: '#5E1A8C', text: '#FFFFFF', url: (q) => `https://www.zeptonow.com/search?query=${encodeURIComponent(q)}` },
+  { id: 'bbnow', logo: require('../assets/shops/bigbasket.png'), name: 'BigBasket', color: '#84C225', text: '#1A1A1A', url: (q) => `https://www.bigbasket.com/ps/?q=${encodeURIComponent(q)}` },
 ];
