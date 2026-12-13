@@ -17,3 +17,6 @@ export const SHOPS = [
   { id: 'zepto', logo: require('../assets/shops/zepto.png'), name: 'Zepto', color: '#5E1A8C', text: '#FFFFFF', url: (q) => `https://www.zeptonow.com/search?query=${encodeURIComponent(q)}` },
   { id: 'bbnow', logo: require('../assets/shops/bigbasket.png'), name: 'BigBasket', color: '#84C225', text: '#1A1A1A', url: (q) => `https://www.bigbasket.com/ps/?q=${encodeURIComponent(q)}` },
 ];
+
+// Restaurant food delivery (for her cravings). Opens the Swiggy app if installed.
+export const FOOD_ORDER_URL = (q) => `https://www.swiggy.com/search?query=${encodeURIComponent(q)}`;

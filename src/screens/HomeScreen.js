@@ -8,6 +8,7 @@ import { useStore } from '../store';
 import { startPeriod, endPeriod } from '../actions';
 import { cycleWarnings } from '../cycle';
 import Icon, { IconBadge } from '../components/Icon';
+import Cravings from '../components/Cravings';
 
 export default function HomeScreen({ stats, goTo }) {
   const { data, update } = useStore();
@@ -94,12 +95,12 @@ export default function HomeScreen({ stats, goTo }) {
         <Card style={s.stat}>
           <IconBadge name="sync" size={18} box={34} />
           <Text style={s.statNum}>{stats.avgCycle}</Text>
-          <Text style={s.statLabel}>day cycle{stats.hasHistory ? ' (avg)' : ' (default)'}</Text>
+          <Text style={s.statLabel}>day cycle{stats.customCycle ? ' (yours)' : stats.hasHistory ? ' (avg)' : ' (default)'}</Text>
         </Card>
         <Card style={s.stat}>
           <IconBadge name="water" size={18} box={34} />
           <Text style={s.statNum}>{stats.avgPeriod}</Text>
-          <Text style={s.statLabel}>day period</Text>
+          <Text style={s.statLabel}>day period{stats.customPeriod ? ' (yours)' : ''}</Text>
         </Card>
         <Card style={s.stat}>
           <IconBadge name="heart-circle" size={18} box={34} />
@@ -137,6 +138,8 @@ export default function HomeScreen({ stats, goTo }) {
           <ShopButtons product={data.pads.product.trim() || 'sanitary pads'} />
         </Card>
       )}
+
+      {status.kind === 'period' && <Cravings compact />}
 
       {!last && (
         <Card tone="peach">

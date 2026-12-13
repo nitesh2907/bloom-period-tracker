@@ -26,14 +26,18 @@ export function getStats(periods, settings = {}) {
   const gaps = cycleGaps(list);
   // Ignore gaps that are clearly a missed log (e.g. 2 cycles logged as one) when averaging.
   const usable = gaps.filter((g) => g.days >= 15 && g.days <= 60).slice(-6);
-  const avgCycle = usable.length
+  const autoCycle = usable.length
     ? Math.round(usable.reduce((s, g) => s + g.days, 0) / usable.length)
     : settings.defaultCycle || DEFAULT_CYCLE;
 
   const lengths = list.map(periodLength).filter((n) => n && n > 0 && n <= 15).slice(-6);
-  const avgPeriod = lengths.length
+  const autoPeriod = lengths.length
     ? Math.round(lengths.reduce((s, n) => s + n, 0) / lengths.length)
     : settings.defaultPeriodLength || DEFAULT_PERIOD_LENGTH;
+
+  // If she typed her own numbers, those win over the average.
+  const avgCycle = settings.customCycle || autoCycle;
+  const avgPeriod = settings.customPeriodLength || autoPeriod;
 
   const shortest = usable.length ? Math.min(...usable.map((g) => g.days)) : null;
   const longest = usable.length ? Math.max(...usable.map((g) => g.days)) : null;
@@ -65,7 +69,7 @@ export function getStats(periods, settings = {}) {
     }
   }
 
-  return { avgCycle, avgPeriod, gaps, shortest, longest, nextStart, last, status, hasHistory: usable.length > 0 };
+  return { avgCycle, avgPeriod, autoCycle, autoPeriod, customCycle: !!settings.customCycle, customPeriod: !!settings.customPeriodLength, gaps, shortest, longest, nextStart, last, status, hasHistory: usable.length > 0 };
 }
 
 // Which logged days were period days (for the calendar).

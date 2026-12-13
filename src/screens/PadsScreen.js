@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Field, H, P, Row, Title } from '../components/ui';
 import ShopButtons from '../components/ShopButtons';
+import SavedChip from '../components/SavedChip';
+import Cravings from '../components/Cravings';
 import { C } from '../theme';
 import { useStore } from '../store';
 import { changePads } from '../actions';
@@ -29,15 +31,28 @@ export default function PadsScreen({ stats }) {
   const { data, update } = useStore();
   const { pads } = data;
   const [custom, setCustom] = useState('');
+  const [newBrand, setNewBrand] = useState('');
+  const brands = pads.brands || [];
   const needed = stats.avgPeriod * pads.perDay;
   const product = pads.product.trim() || 'sanitary pads';
   const setPads = (patch) => update((d) => ({ ...d, pads: { ...d.pads, ...patch } }));
   const level = pads.count === 0 ? 'out' : pads.count <= pads.lowAt ? 'low' : pads.count < needed ? 'short' : 'ok';
+  const saveBrand = () => {
+    const b = newBrand.trim();
+    if (!b) return;
+    update((d) => {
+      const list = d.pads.brands || [];
+      const has = list.some((x) => x.toLowerCase() === b.toLowerCase());
+      return { ...d, pads: { ...d.pads, product: b, brands: has ? list : [...list, b] } };
+    });
+    setNewBrand('');
+  };
+  const removeBrand = (b) => update((d) => ({ ...d, pads: { ...d.pads, brands: (d.pads.brands || []).filter((x) => x !== b) } }));
   const pct = Math.min(1, pads.count / Math.max(needed * 2, 1));
 
   return (
     <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
-      <Title style={{ marginBottom: 14 }}>My pads</Title>
+      <Title style={{ marginBottom: 14 }}>Pads & cravings</Title>
 
       <Card style={{ alignItems: 'center' }}>
         <IconBadge name={level === 'ok' ? 'shield-checkmark' : level === 'short' ? 'alert-circle' : 'warning'} size={26} box={52} color={level === 'ok' ? C.mintInk : level === 'short' ? '#B07A00' : C.rose} bg={level === 'ok' ? C.mint : level === 'short' ? C.amber : C.roseSoft} />
@@ -81,6 +96,24 @@ export default function PadsScreen({ stats }) {
         </Row>
       </Card>
 
+      <Card>
+        <H icon="bookmark">My pad brands</H>
+        <P style={{ marginBottom: 12 }}>Save the brands you use. Tap one to make it your main pad – orders and alerts will use it.</P>
+        {brands.length > 0 && (
+          <Row style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            {brands.map((b) => (
+              <SavedChip key={b} label={b} icon={b === pads.product ? 'checkmark' : 'heart'} selected={b === pads.product} onPress={() => setPads({ product: b })} onRemove={() => removeBrand(b)} />
+            ))}
+          </Row>
+        )}
+        <Row style={{ alignItems: 'flex-start' }}>
+          <View style={{ flex: 1 }}>
+            <Field placeholder="e.g. Whisper Ultra XL" value={newBrand} onChangeText={setNewBrand} onSubmitEditing={saveBrand} returnKeyType="done" />
+          </View>
+          <Button label="Save" icon="add" onPress={saveBrand} />
+        </Row>
+      </Card>
+
       <Card tone="rose">
         <H icon="flash">Order in 10 minutes</H>
         <P style={{ marginBottom: 12 }}>
@@ -88,6 +121,8 @@ export default function PadsScreen({ stats }) {
         </P>
         <ShopButtons product={product} />
       </Card>
+
+      <Cravings />
 
       <Card>
         <H icon="settings">Settings</H>

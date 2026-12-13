@@ -9,13 +9,16 @@ export const initialData = {
   name: '',
   periods: [], // [{ id, start: 'YYYY-MM-DD', end?: 'YYYY-MM-DD' }]
   logs: {}, // { 'YYYY-MM-DD': { flow, pain, symptoms: [], note } }
-  pads: { count: 0, lowAt: 5, perDay: 4, product: 'sanitary pads' },
+  pads: { count: 0, lowAt: 5, perDay: 4, product: 'sanitary pads', brands: [] }, // brands: saved pad brands she likes
+  cravings: [], // [{ id, name }] foods she craves during her period
   doctors: [], // [{ id, name, phone, specialty }]
   settings: {
     remindDaysBefore: 3,
     reminderHour: 9,
     defaultCycle: 28,
     defaultPeriodLength: 5,
+    customCycle: null, // days she typed herself – used instead of the average
+    customPeriodLength: null, // how many days her period lasts – used instead of the average
     dismissedVersion: '',
   },
 };

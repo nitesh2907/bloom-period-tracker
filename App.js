@@ -21,13 +21,14 @@ const TABS = [
   { id: 'home', label: 'Home', icon: 'flower' },
   { id: 'calendar', label: 'Calendar', icon: 'calendar' },
   { id: 'today', label: 'Log', icon: 'create' },
-  { id: 'pads', label: 'Pads', icon: 'heart-circle' },
+  { id: 'pads', label: 'Shop', icon: 'bag-handle' },
   { id: 'doctors', label: 'Doctors', icon: 'medkit' },
 ];
 
 function Main() {
   const { data, update, ready } = useStore();
   const [tab, setTab] = useState('home');
+  const [logDate, setLogDate] = useState(null); // which day the Log screen edits (null = today)
   const [updateInfo, setUpdateInfo] = useState(null);
   const stats = useMemo(() => getStats(data.periods, data.settings), [data.periods, data.settings]);
 
@@ -53,7 +54,12 @@ function Main() {
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   if (!data.onboarded) return <OnboardingScreen />;
 
-  const screenProps = { stats, goTo: setTab };
+  // goTo('today', '2026-12-01') opens the Log screen on that date.
+  const goTo = (t, date) => {
+    if (t === 'today') setLogDate(date || null);
+    setTab(t);
+  };
+  const screenProps = { stats, goTo, logDate, setLogDate };
   const Screen = { home: HomeScreen, calendar: CalendarScreen, today: TodayScreen, pads: PadsScreen, doctors: DoctorsScreen }[tab];
 
   return (
@@ -66,7 +72,7 @@ function Main() {
           {TABS.map((t) => {
             const on = t.id === tab;
             return (
-              <Pressable key={t.id} style={s.tab} onPress={() => setTab(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+              <Pressable key={t.id} style={s.tab} onPress={() => goTo(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}>
                 <View style={[s.tabIcon, on && s.tabIconOn]}>
                   <Icon name={on ? t.icon : `${t.icon}-outline`} size={22} color={on ? C.rose : C.sub} />
                 </View>

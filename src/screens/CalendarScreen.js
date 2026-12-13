@@ -6,6 +6,7 @@ import { MONTHS_LONG, diffDays, parseTyped, pretty, toKey, todayKey } from '../d
 import { useStore } from '../store';
 import { endPeriod, removePeriod, startPeriod } from '../actions';
 import Icon from '../components/Icon';
+import CycleSettings from '../components/CycleSettings';
 import { periodDaySet, periodLength, predictedDaySet, sortedPeriods } from '../cycle';
 
 const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -18,7 +19,7 @@ function confirm(title, msg, onYes) {
   Alert.alert(title, msg, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: onYes }]);
 }
 
-export default function CalendarScreen({ stats }) {
+export default function CalendarScreen({ stats, goTo }) {
   const { data, update } = useStore();
   const now = new Date();
   const [month, setMonth] = useState({ y: now.getFullYear(), m: now.getMonth() });
@@ -126,9 +127,11 @@ export default function CalendarScreen({ stats }) {
           <P style={{ marginBottom: 10 }}>
             Flow: {log.flow ? log.flow.replace('_', ' ') : '–'} · Pain: {log.pain ?? 0}/10
             {log.symptoms?.length ? ` · ${log.symptoms.join(', ')}` : ''}
+            {log.note ? `\nNote: ${log.note}` : ''}
           </P>
         )}
         <Row style={{ flexWrap: 'wrap' }}>
+          {selected <= today && <Button small kind="ghost" style={{ backgroundColor: '#fff' }} icon="create-outline" label={log ? 'Edit log for this day' : 'Log flow & pain for this day'} onPress={() => goTo('today', selected)} />}
           {selected <= today && !isStart && <Button small icon="water" label="Period started this day" onPress={() => startPeriod(update, selected)} />}
           {canEnd && <Button small kind="ghost" style={{ backgroundColor: '#fff' }} icon="checkmark-circle" label="Period ended this day" onPress={() => endPeriod(update, containing.start, selected)} />}
           {isStart && (
@@ -152,6 +155,8 @@ export default function CalendarScreen({ stats }) {
         {error ? <Text style={s.error}>{error}</Text> : null}
         <Button label="Add period" icon="add-circle" onPress={addTyped} />
       </Card>
+
+      <CycleSettings stats={stats} />
 
       <Card>
         <H icon="time">History</H>

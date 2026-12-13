@@ -61,11 +61,11 @@ export function Chip({ label, selected, onPress, sub }) {
   );
 }
 
-export function Field({ label, ...props }) {
+export function Field({ label, style, containerStyle, ...props }) {
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View style={[{ marginBottom: 12 }, containerStyle]}>
       {label ? <Text style={s.label}>{label}</Text> : null}
-      <TextInput placeholderTextColor={C.faint} style={s.input} {...props} />
+      <TextInput placeholderTextColor={C.faint} style={[s.input, style]} {...props} />
     </View>
   );
 }
