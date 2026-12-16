@@ -1,9 +1,9 @@
 {
-  "latestVersion": "1.0.3",
+  "latestVersion": "1.0.4",
   "message": "Save your snacks & food and see their rates on Zomato/Swiggy, period ends automatically after your set days (or stop it early), period-over notification with days to your next period, What's new screen.",
   "mandatory": false,
-  "androidUrl": "https://bloom-period-tracker.pages.dev/bloom.apk?v=1.0.3",
+  "androidUrl": "https://bloom-period-tracker.pages.dev/bloom.apk?v=1.0.4",
   "iosUrl": "https://apps.apple.com/app/id0000000000",
   "apkSizeMB": 24.4,
-  "apkUrl": "bloom.apk?v=1.0.3"
+  "apkUrl": "bloom.apk?v=1.0.4"
 }
