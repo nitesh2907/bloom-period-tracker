@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { FOOD_APPS } from '../config';
 import { openApp, openLink } from '../actions';
@@ -39,8 +39,13 @@ export default function FoodButtons({ query }) {
             accessibilityRole="button"
             accessibilityLabel={query ? `Search ${query} on ${a.name}` : `Order food on ${a.name}`}
           >
-            <View style={s.iconBox}>
-              <Icon name={query ? 'search' : 'restaurant'} size={20} color={a.color} />
+            <View>
+              <Image source={a.logo} style={s.logo} resizeMode="cover" accessibilityIgnoresInvertColors />
+              {query ? (
+                <View style={[s.badge, { borderColor: a.color }]}>
+                  <Icon name="search" size={10} color={a.color} />
+                </View>
+              ) : null}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.name} numberOfLines={1} adjustsFontSizeToFit>{a.name}</Text>
@@ -62,7 +67,8 @@ export default function FoodButtons({ query }) {
 const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   btn: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 10, ...shadow },
-  iconBox: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 40, height: 40, borderRadius: 10, borderWidth: 2, borderColor: '#fff' },
+  badge: { position: 'absolute', right: -5, bottom: -5, width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   name: { color: '#fff', fontSize: 17, fontWeight: '800' },
   sub: { color: '#FFE9E3', fontSize: 12, fontWeight: '600' },
   hint: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: 10 },
