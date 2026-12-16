@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from './src/store';
-import { getStats } from './src/cycle';
+import { autoEndDue, getStats } from './src/cycle';
 import { C } from './src/theme';
 import { Button, H, P } from './src/components/ui';
 import HomeScreen from './src/screens/HomeScreen';
@@ -14,7 +14,8 @@ import DoctorsScreen from './src/screens/DoctorsScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import { scheduleCycleReminders, setupNotifications } from './src/notifications';
 import { checkForUpdate, currentVersion } from './src/updates';
-import { openLink } from './src/actions';
+import { endPeriod, openLink } from './src/actions';
+import { WHATS_NEW } from './src/config';
 import Icon, { IconBadge } from './src/components/Icon';
 
 const TABS = [
@@ -30,26 +31,64 @@ function Main() {
   const [tab, setTab] = useState('home');
   const [logDate, setLogDate] = useState(null); // which day the Log screen edits (null = today)
   const [updateInfo, setUpdateInfo] = useState(null);
-  const stats = useMemo(() => getStats(data.periods, data.settings), [data.periods, data.settings]);
+  const [whatsNew, setWhatsNew] = useState(false);
+  const lastCheck = useRef(0);
+  const [tick, setTick] = useState(0); // bumps when she returns to the app, so "today" is fresh
+  const stats = useMemo(() => getStats(data.periods, data.settings), [data.periods, data.settings, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ask for notification permission once the user has finished onboarding.
   useEffect(() => {
     if (ready && data.onboarded) setupNotifications();
   }, [ready, data.onboarded]);
 
-  // Re-plan "period coming" reminders whenever the prediction or pad stock changes.
-  useEffect(() => {
-    if (!ready || !data.onboarded) return;
-    scheduleCycleReminders({ nextStart: stats.nextStart, avgPeriod: stats.avgPeriod, settings: data.settings, pads: data.pads });
-  }, [ready, data.onboarded, stats.nextStart, stats.avgPeriod, data.pads.count, data.pads.perDay, data.settings]);
-
-  // Check for a new app version on launch.
+  // Auto mode: once her period has lasted its set number of days, close it by itself.
+  // Runs on launch, whenever periods/settings change and when she comes back to the app.
   useEffect(() => {
     if (!ready) return;
-    checkForUpdate().then((info) => {
-      if (info && (info.mandatory || info.version !== data.settings.dismissedVersion)) setUpdateInfo(info);
-    });
+    const due = autoEndDue(data.periods, data.settings, stats.avgPeriod);
+    if (due) endPeriod(update, due.start, due.end, true);
+  }, [ready, data.periods, data.settings, stats.avgPeriod, update, tick]);
+
+  // Re-plan reminders whenever the prediction, the open period or pad stock changes.
+  const autoEndOn = stats.status.kind === 'period' ? stats.status.autoEndOn : null;
+  useEffect(() => {
+    if (!ready || !data.onboarded) return;
+    scheduleCycleReminders({ nextStart: stats.nextStart, avgPeriod: stats.avgPeriod, avgCycle: stats.avgCycle, settings: data.settings, pads: data.pads, autoEndOn });
+  }, [ready, data.onboarded, stats.nextStart, stats.avgPeriod, stats.avgCycle, autoEndOn, data.pads.count, data.pads.perDay, data.settings]);
+
+  // Look for a new app version. Quiet = launch / coming back to the app (respects "Later").
+  const runUpdateCheck = useCallback(
+    async (quiet = true) => {
+      lastCheck.current = Date.now();
+      const info = await checkForUpdate();
+      if (info && (!quiet || info.mandatory || info.version !== data.settings.dismissedVersion)) setUpdateInfo(info);
+      return info;
+    },
+    [data.settings.dismissedVersion],
+  );
+
+  useEffect(() => {
+    if (ready) runUpdateCheck(true);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When she comes back to the app: refresh "today" (so the period can auto-end) and re-check updates (at most every 3 hours).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') return;
+      setTick((n) => n + 1);
+      if (Date.now() - lastCheck.current > 3 * 3600 * 1000) runUpdateCheck(true);
+    });
+    return () => sub.remove();
+  }, [runUpdateCheck]);
+
+  // First launch after an update → show "What's new" once.
+  useEffect(() => {
+    if (!ready || !data.onboarded) return;
+    const seen = data.settings.lastSeenVersion;
+    if (seen === currentVersion) return;
+    if (seen) setWhatsNew(true);
+    update((d) => ({ ...d, settings: { ...d.settings, lastSeenVersion: currentVersion } }));
+  }, [ready, data.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   if (!data.onboarded) return <OnboardingScreen />;
@@ -59,7 +98,7 @@ function Main() {
     if (t === 'today') setLogDate(date || null);
     setTab(t);
   };
-  const screenProps = { stats, goTo, logDate, setLogDate };
+  const screenProps = { stats, goTo, logDate, setLogDate, checkUpdates: runUpdateCheck };
   const Screen = { home: HomeScreen, calendar: CalendarScreen, today: TodayScreen, pads: PadsScreen, doctors: DoctorsScreen }[tab];
 
   return (
@@ -106,6 +145,24 @@ function Main() {
                 }}
               />
             )}
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={whatsNew && !updateInfo} transparent animationType="fade" onRequestClose={() => setWhatsNew(false)}>
+        <View style={s.backdrop}>
+          <View style={s.sheet}>
+            <View style={{ alignItems: 'center', marginBottom: 10 }}>
+              <IconBadge name="gift" size={30} box={64} />
+            </View>
+            <H style={{ textAlign: 'center', fontSize: 20 }}>What’s new in Bloom {currentVersion}</H>
+            {WHATS_NEW.map((line) => (
+              <View key={line} style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+                <Icon name="checkmark-circle" size={18} color={C.rose} style={{ marginTop: 1 }} />
+                <P style={{ flex: 1 }}>{line}</P>
+              </View>
+            ))}
+            <Button label="Got it" style={{ marginTop: 10 }} onPress={() => setWhatsNew(false)} />
           </View>
         </View>
       </Modal>

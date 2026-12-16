@@ -3,28 +3,44 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, H, P, Row, Title } from '../components/ui';
 import ShopButtons from '../components/ShopButtons';
 import { C } from '../theme';
-import { pretty, todayKey, addDays } from '../dates';
+import { pretty, todayKey, addDays, diffDays } from '../dates';
 import { useStore } from '../store';
-import { startPeriod, endPeriod } from '../actions';
+import { startPeriod, finishPeriod, keepPeriodOpen } from '../actions';
+import { currentVersion } from '../updates';
 import { cycleWarnings } from '../cycle';
 import Icon, { IconBadge } from '../components/Icon';
 import Cravings from '../components/Cravings';
 
-export default function HomeScreen({ stats, goTo }) {
+export default function HomeScreen({ stats, goTo, checkUpdates }) {
   const { data, update } = useStore();
   const { status, last } = stats;
   const today = todayKey();
   const needed = stats.avgPeriod * data.pads.perDay;
   const lowPads = data.pads.count <= data.pads.lowAt;
   const warnings = cycleWarnings(data.periods, stats);
+  const autoMode = data.settings.autoEndPeriod !== false;
+  const [checking, setChecking] = React.useState('');
+  // Bloom closed her period by itself in the last 3 days → let her say she's still bleeding.
+  const justAutoEnded = last && last.autoEnded && status.kind !== 'period' && diffDays(last.end, today) <= 3;
+  const daysToNext = (n) => (n === 0 ? 'Next period expected today' : n === 1 ? 'Next period in 1 day' : `Next period in ${n} days`);
+  const onCheck = async () => {
+    setChecking('Checking…');
+    const info = await checkUpdates(false);
+    setChecking(info ? '' : 'You have the latest version.');
+  };
 
   let big = '–';
   let small = 'Log your last period to start';
   let caption = '';
   if (status.kind === 'period') {
     big = `Day ${status.day}`;
-    small = 'of your period';
-    caption = last.end ? `Ends ${pretty(last.end)}` : `Usually lasts ~${stats.avgPeriod} days`;
+    small = `of ${status.length} · ${Math.max(status.length - status.day, 0)} left`;
+    caption = last.end
+      ? `Ends ${pretty(last.end)}`
+      : status.autoEndOn
+        ? `Ends by itself on ${pretty(status.autoEndOn)} · stop it early if it’s over`
+        : 'Tap “My period is over” when it stops';
+    if (status.daysUntilNext > 0) caption += `\n${daysToNext(status.daysUntilNext)} (${pretty(stats.nextStart)})`;
   } else if (status.kind === 'waiting') {
     big = status.daysUntil === 0 ? 'Today' : String(status.daysUntil);
     small = status.daysUntil === 0 ? 'period expected' : status.daysUntil === 1 ? 'day until your period' : 'days until your period';
@@ -52,7 +68,7 @@ export default function HomeScreen({ stats, goTo }) {
         {caption ? <Text style={s.caption}>{caption}</Text> : null}
         <Row style={{ marginTop: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
           {status.kind === 'period' && !last.end ? (
-            <Button label="My period ended today" icon="checkmark-circle" kind="soft" onPress={() => endPeriod(update, last.start, today)} />
+            <Button label="My period is over" icon="checkmark-circle" kind="soft" onPress={() => finishPeriod(update, last.start, today, stats.avgCycle)} />
           ) : status.kind !== 'period' ? (
             <Button label="My period started today" icon="water" onPress={() => startPeriod(update, today)} />
           ) : null}
@@ -60,6 +76,16 @@ export default function HomeScreen({ stats, goTo }) {
         </Row>
         <Button small kind="ghost" icon="calendar-outline" label="Started on another day? Add it" onPress={() => goTo('calendar')} style={{ marginTop: 8, borderWidth: 0 }} />
       </View>
+
+      {justAutoEnded && (
+        <Card tone="mint">
+          <H icon="checkmark-done-circle" style={{ color: C.mintInk }}>Period finished automatically</H>
+          <P style={{ color: C.mintInk, marginBottom: 10 }}>
+            Bloom ended it on {pretty(last.end)} after {diffDays(last.start, last.end) + 1} days.{stats.nextStart ? ` ${daysToNext(Math.max(diffDays(today, stats.nextStart), 0))} (${pretty(stats.nextStart)}).` : ''}
+          </P>
+          <Button small kind="ghost" icon="water" label="Still on my period" onPress={() => keepPeriodOpen(update, last.start)} style={{ alignSelf: 'flex-start', backgroundColor: '#fff' }} />
+        </Card>
+      )}
 
       {status.stale && (
         <Card tone="peach">
@@ -145,7 +171,7 @@ export default function HomeScreen({ stats, goTo }) {
         </Card>
       )}
 
-      {status.kind === 'period' && <Cravings compact />}
+      {status.kind === 'period' && <Cravings compact onManage={() => goTo('pads')} />}
 
       {!last && (
         <Card tone="peach">
@@ -156,7 +182,7 @@ export default function HomeScreen({ stats, goTo }) {
           <Button small icon="add" label="Add past periods" onPress={() => goTo('calendar')} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
         </Card>
       )}
-      {status.kind !== 'period' && <Cravings compact />}
+      {status.kind !== 'period' && <Cravings compact onManage={() => goTo('pads')} />}
 
       <Row style={{ justifyContent: 'center', gap: 6 }}>
         <Icon name="lock-closed" size={13} color={C.sub} />
@@ -164,6 +190,10 @@ export default function HomeScreen({ stats, goTo }) {
       </Row>
       <View style={{ height: 8 }} />
       {stats.nextStart && <P style={{ fontSize: 12, textAlign: 'center' }}>Next 3 periods: {[0, 1, 2].map((i) => pretty(addDays(stats.nextStart, i * stats.avgCycle))).join(' · ')}</P>}
+      <P style={{ fontSize: 12, textAlign: 'center', marginTop: 10 }}>
+        Bloom {currentVersion} · {autoMode ? 'period ends automatically' : 'you stop your period manually'}
+      </P>
+      <Button small kind="ghost" icon="cloud-download-outline" label={checking || 'Check for updates'} onPress={onCheck} style={{ alignSelf: 'center', borderWidth: 0 }} />
     </ScrollView>
   );
 }

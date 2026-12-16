@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { addDays, fromKey, pretty, todayKey } from './dates';
+import { addDays, diffDays, fromKey, pretty, todayKey } from './dates';
 
 const isNative = Platform.OS === 'ios' || Platform.OS === 'android';
 const CHANNEL = 'reminders';
@@ -46,7 +46,7 @@ export async function notifyNow(title, body, data = {}) {
 
 // Called every time the period history or pad stock changes.
 // Clears old cycle reminders and schedules fresh ones for the next predicted period.
-export async function scheduleCycleReminders({ nextStart, avgPeriod, settings, pads }) {
+export async function scheduleCycleReminders({ nextStart, avgPeriod, avgCycle, settings, pads, autoEndOn }) {
   if (!isNative) return;
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
@@ -56,6 +56,23 @@ export async function scheduleCycleReminders({ nextStart, avgPeriod, settings, p
         .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
     );
     if (!nextStart) return;
+
+    // Auto mode: tell her the evening of her last period day that it's over + when the next one comes.
+    if (autoEndOn) {
+      const when = fromKey(autoEndOn);
+      when.setHours(20, 0, 0, 0);
+      if (when.getTime() > Date.now()) {
+        const left = diffDays(autoEndOn, nextStart);
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: 'Your period is over 🌸',
+            body: `Bloom marked your period as finished after ${avgPeriod} days. Next period expected ${pretty(nextStart)} – ${left} days to go. Still bleeding? Open Bloom and tap “Still on my period”.`,
+            data: { kind: 'cycle' },
+          },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
+        });
+      }
+    }
 
     const needed = avgPeriod * (pads.perDay || 4);
     const lowStock = pads.count < needed;

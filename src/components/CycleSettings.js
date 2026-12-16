@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { Button, Card, Field, H, P, Row } from './ui';
 import { C } from '../theme';
 import { useStore } from '../store';
@@ -76,6 +76,23 @@ export default function CycleSettings({ stats }) {
           <Text style={s.ok}>{msg}</Text>
         </Row>
       ) : null}
+      <View style={s.autoBox}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.autoTitle}>End my period automatically</Text>
+          <Text style={s.autoSub}>
+            {data.settings.autoEndPeriod !== false
+              ? `On: after ${stats.avgPeriod} days Bloom marks it finished and counts down to the next one. You can still stop it early.`
+              : 'Off: your period stays on until you tap “My period is over”.'}
+          </Text>
+        </View>
+        <Switch
+          value={data.settings.autoEndPeriod !== false}
+          onValueChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, autoEndPeriod: v } }))}
+          trackColor={{ true: C.rose, false: C.line }}
+          thumbColor="#fff"
+          accessibilityLabel="End my period automatically"
+        />
+      </View>
       <Row style={{ flexWrap: 'wrap' }}>
         <Button label="Save" icon="save" onPress={save} />
         {(customCycle || customPeriodLength) ? <Button kind="ghost" label="Use automatic" icon="refresh" onPress={reset} /> : null}
@@ -87,4 +104,7 @@ export default function CycleSettings({ stats }) {
 const s = StyleSheet.create({
   error: { color: C.redInk, marginBottom: 10, fontWeight: '600' },
   ok: { color: C.mintInk, fontWeight: '600', flex: 1 },
+  autoBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.roseSoft, borderRadius: 16, padding: 12, marginBottom: 14 },
+  autoTitle: { fontSize: 15, fontWeight: '800', color: C.plum },
+  autoSub: { fontSize: 13, color: C.sub, marginTop: 2, lineHeight: 18 },
 });

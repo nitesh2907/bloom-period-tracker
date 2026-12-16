@@ -50,10 +50,20 @@ export function getStats(periods, settings = {}) {
   if (last) {
     nextStart = addDays(last.start, avgCycle);
     const dayOfCycle = diffDays(last.start, today) + 1;
-    const ongoing = !last.end && dayOfCycle <= Math.max(avgPeriod, 1) + 2;
+    // Auto mode: the app closes the period after avgPeriod days (see autoEndDue).
+    // Manual mode / "still on my period": stays open until she stops it (max 15 days).
+    const manual = settings.autoEndPeriod === false || last.keepOpen;
+    const ongoing = !last.end && dayOfCycle <= (manual ? 15 : Math.max(avgPeriod, 1) + 2);
     const inLoggedPeriod = last.end && today >= last.start && today <= last.end;
     if (ongoing || inLoggedPeriod) {
-      status = { kind: 'period', day: dayOfCycle };
+      status = {
+        kind: 'period',
+        day: dayOfCycle,
+        length: last.end ? diffDays(last.start, last.end) + 1 : avgPeriod,
+        // the day it will end by itself (null = she'll stop it manually)
+        autoEndOn: !last.end && !manual ? addDays(last.start, avgPeriod - 1) : null,
+        daysUntilNext: diffDays(today, nextStart),
+      };
     } else {
       let daysUntil = diffDays(today, nextStart);
       if (daysUntil < -14) {
@@ -70,6 +80,15 @@ export function getStats(periods, settings = {}) {
   }
 
   return { avgCycle, avgPeriod, autoCycle, autoPeriod, customCycle: !!settings.customCycle, customPeriod: !!settings.customPeriodLength, gaps, shortest, longest, nextStart, last, status, hasHistory: usable.length > 0 };
+}
+
+// If her open period has gone past its length, return the day it should end (auto mode only).
+export function autoEndDue(periods, settings, avgPeriod) {
+  if (settings.autoEndPeriod === false) return null;
+  const last = sortedPeriods(periods).slice(-1)[0];
+  if (!last || last.end || last.keepOpen) return null;
+  const endKey = addDays(last.start, Math.max(avgPeriod, 1) - 1);
+  return todayKey() > endKey ? { start: last.start, end: endKey } : null;
 }
 
 // Which logged days were period days (for the calendar).

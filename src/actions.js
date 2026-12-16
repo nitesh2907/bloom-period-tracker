@@ -2,6 +2,7 @@
 import { Linking, Alert } from 'react-native';
 import { newId } from './store';
 import { notifyNow } from './notifications';
+import { addDays, diffDays, pretty, todayKey } from './dates';
 
 export function startPeriod(update, dateKey) {
   update((d) => {
@@ -10,8 +11,35 @@ export function startPeriod(update, dateKey) {
   });
 }
 
-export function endPeriod(update, startKey, endKey) {
-  update((d) => ({ ...d, periods: d.periods.map((p) => (p.start === startKey ? { ...p, end: endKey } : p)) }));
+export function endPeriod(update, startKey, endKey, auto = false) {
+  update((d) => ({
+    ...d,
+    periods: d.periods.map((p) => {
+      if (p.start !== startKey) return p;
+      const { keepOpen, autoEnded, ...rest } = p;
+      return auto ? { ...rest, end: endKey, autoEnded: true } : { ...rest, end: endKey };
+    }),
+  }));
+}
+
+// She pressed "Period over" herself: save it and tell her when the next one is due.
+export function finishPeriod(update, startKey, endKey, avgCycle) {
+  endPeriod(update, startKey, endKey);
+  const next = addDays(startKey, avgCycle);
+  const days = diffDays(todayKey(), next);
+  notifyNow('Period over – take care 🌸', days > 0 ? `Your next period is expected on ${pretty(next)} – ${days} days to go. Bloom will remind you before it.` : 'Bloom will remind you before your next period.', { kind: 'ended' });
+}
+
+// Bloom ended it automatically but she's still bleeding: reopen it and let her stop it herself.
+export function keepPeriodOpen(update, startKey) {
+  update((d) => ({
+    ...d,
+    periods: d.periods.map((p) => {
+      if (p.start !== startKey) return p;
+      const { end, autoEnded, ...rest } = p;
+      return { ...rest, keepOpen: true };
+    }),
+  }));
 }
 
 export function removePeriod(update, startKey) {

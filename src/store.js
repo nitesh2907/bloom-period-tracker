@@ -7,7 +7,7 @@ const KEY = 'bloom:data:v1';
 export const initialData = {
   onboarded: false,
   name: '',
-  periods: [], // [{ id, start: 'YYYY-MM-DD', end?: 'YYYY-MM-DD' }]
+  periods: [], // [{ id, start: 'YYYY-MM-DD', end?: 'YYYY-MM-DD', autoEnded?: true, keepOpen?: true }]
   logs: {}, // { 'YYYY-MM-DD': { flow, pain, symptoms: [], note } }
   pads: { count: 0, lowAt: 5, perDay: 4, product: 'sanitary pads', brands: [] }, // brands: saved pad brands she likes
   cravings: [], // [{ id, name }] foods she craves during her period
@@ -19,7 +19,9 @@ export const initialData = {
     defaultPeriodLength: 5,
     customCycle: null, // days she typed herself – used instead of the average
     customPeriodLength: null, // how many days her period lasts – used instead of the average
+    autoEndPeriod: true, // end the period by itself after her period length (she can still stop it early)
     dismissedVersion: '',
+    lastSeenVersion: '', // for the one-time "What's new" popup
   },
 };
 

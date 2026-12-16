@@ -22,7 +22,17 @@ export const SHOPS = [
 export const FOOD_ORDER_URL = (q) => `https://www.swiggy.com/search?query=${encodeURIComponent(q)}`;
 
 // "Order food" buttons: open the Zomato / Swiggy app straight away (website if the app isn't installed).
+// `search` = link that opens that app's search results for a food (used for her saved snacks).
+// Zomato has no public search link, so the app copies the food name for her to paste instead.
 export const FOOD_APPS = [
   { id: 'zomato', name: 'Zomato', color: '#E23744', app: 'zomato://', web: 'https://www.zomato.com/' },
-  { id: 'swiggy', name: 'Swiggy', color: '#FC8019', app: 'swiggy://', web: 'https://www.swiggy.com/' },
+  { id: 'swiggy', name: 'Swiggy', color: '#FC8019', app: 'swiggy://', web: 'https://www.swiggy.com/', search: (q) => `https://www.swiggy.com/search?query=${encodeURIComponent(q)}` },
+];
+
+// Shown once in a "What's new" popup after she updates to this version.
+export const WHATS_NEW = [
+  'Save your favourite snacks & food – tap one to see its rates on Zomato or Swiggy.',
+  'Your period now ends by itself after your set number of days (you can still stop it early).',
+  'A notification when your period is over, with how many days until the next one.',
+  'Bloom checks for new versions whenever you open it.',
 ];

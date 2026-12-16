@@ -1,6 +1,6 @@
 {
   "latestVersion": "1.0.3",
-  "message": "Set your own period length & cycle, log any date, log flow many times a day and see your pattern, Zomato & Swiggy buttons, saved pad brands.",
+  "message": "Save your snacks & food and see their rates on Zomato/Swiggy, period ends automatically after your set days (or stop it early), period-over notification with days to your next period, What's new screen.",
   "mandatory": false,
   "androidUrl": "https://bloom-period-tracker.pages.dev/bloom.apk?v=1.0.3",
   "iosUrl": "https://apps.apple.com/app/id0000000000",

@@ -5,30 +5,33 @@ import ShopButtons from './ShopButtons';
 import FoodButtons from './FoodButtons';
 import SavedChip from './SavedChip';
 import { useStore, newId } from '../store';
-import { openLink } from '../actions';
-import { FOOD_ORDER_URL } from '../config';
 
-const IDEAS = ['Dark chocolate', 'Ice cream', 'Chips', 'Hot chocolate', 'Momos', 'Pizza'];
+const IDEAS = ['Pani Puri', 'Dark chocolate', 'Ice cream', 'Momos', 'Biryani', 'Pizza', 'Chips', 'Hot chocolate'];
 
-// Her saved food cravings. Tap one → order it from Blinkit / Instamart / Zepto / BigBasket or Swiggy.
+// Her saved snacks & food. Tap one → Zomato / Swiggy open on that food so she can see the rates and order.
 // compact = Zomato/Swiggy buttons + her saved list, no editing (used on Home).
-export default function Cravings({ compact }) {
+export default function Cravings({ compact, onManage }) {
   const { data, update } = useStore();
   const list = data.cravings || [];
   const [text, setText] = useState('');
   const [pick, setPick] = useState(null);
+  const [showGrocery, setShowGrocery] = useState(false);
   const chosen = list.find((c) => c.id === pick) || null;
 
+  const choose = (id) => {
+    setPick(id);
+    setShowGrocery(false);
+  };
   const add = (name) => {
     const n = (name ?? text).trim();
     if (!n) return;
     const exists = list.find((c) => c.name.toLowerCase() === n.toLowerCase());
     if (exists) {
-      setPick(exists.id);
+      choose(exists.id);
     } else {
       const item = { id: newId(), name: n };
       update((d) => ({ ...d, cravings: [...(d.cravings || []), item] }));
-      setPick(item.id);
+      choose(item.id);
     }
     setText('');
   };
@@ -40,49 +43,54 @@ export default function Cravings({ compact }) {
   return (
     <Card tone={compact ? 'peach' : undefined}>
       <H icon="ice-cream">Craving something?</H>
-      <P style={{ marginBottom: 12 }}>Order anything you feel like eating – it opens the app directly.</P>
-      <FoodButtons />
-
-      {!compact && (
-        <>
-          <H icon="heart" style={{ marginTop: 18, fontSize: 15 }}>My favourite cravings (optional)</H>
-          <P style={{ marginBottom: 12, fontSize: 13 }}>Save snacks you often want, like chocolate or ice cream, to order them in 10 minutes.</P>
-        </>
-      )}
-      {compact && list.length > 0 && <View style={{ height: 14 }} />}
+      <P style={{ marginBottom: 12 }}>
+        {list.length ? 'Tap a saved snack to see its rates on Zomato or Swiggy.' : 'Order anything you feel like eating – it opens the app directly.'}
+      </P>
 
       {list.length > 0 && (
         <Row style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           {list.map((c) => (
-            <SavedChip key={c.id} label={c.name} icon="fast-food" selected={chosen?.id === c.id} onPress={() => setPick(chosen?.id === c.id && !compact ? null : c.id)} onRemove={compact ? null : () => remove(c.id)} />
+            <SavedChip key={c.id} label={c.name} icon="fast-food" selected={chosen?.id === c.id} onPress={() => choose(chosen?.id === c.id ? null : c.id)} onRemove={compact ? null : () => remove(c.id)} />
           ))}
         </Row>
       )}
 
+      {chosen ? (
+        <View>
+          <P style={{ marginBottom: 10, fontWeight: '700' }}>Find “{chosen.name}”:</P>
+          <FoodButtons query={chosen.name} />
+          {showGrocery ? (
+            <View style={{ marginTop: 12 }}>
+              <ShopButtons product={chosen.name} />
+            </View>
+          ) : (
+            <Button small kind="ghost" icon="basket" label="Or get it from Blinkit / Zepto / Instamart" onPress={() => setShowGrocery(true)} style={{ marginTop: 10, backgroundColor: '#fff' }} />
+          )}
+        </View>
+      ) : (
+        <FoodButtons />
+      )}
+
+      {compact && onManage && (
+        <Button small kind="ghost" icon={list.length ? 'create-outline' : 'add'} label={list.length ? 'Edit my saved snacks' : 'Save my favourite snacks & food'} onPress={onManage} style={{ marginTop: 10, borderWidth: 0, alignSelf: 'flex-start' }} />
+      )}
+
       {!compact && (
         <>
+          <H icon="heart" style={{ marginTop: 18, fontSize: 15 }}>Save my snacks & food</H>
+          <P style={{ marginBottom: 12, fontSize: 13 }}>Type what you like to eat on your period, e.g. Pani Puri. Next time just tap it.</P>
           <Row style={{ alignItems: 'flex-start' }}>
             <View style={{ flex: 1 }}>
-              <Field placeholder="e.g. Dairy Milk Silk" value={text} onChangeText={setText} onSubmitEditing={() => add()} returnKeyType="done" />
+              <Field placeholder="e.g. Pani Puri" value={text} onChangeText={setText} onSubmitEditing={() => add()} returnKeyType="done" />
             </View>
             <Button label="Save" icon="add" onPress={() => add()} />
           </Row>
-          {list.length === 0 && (
-            <Row style={{ flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
-              {IDEAS.map((i) => (
-                <SavedChip key={i} label={`+ ${i}`} onPress={() => add(i)} />
-              ))}
-            </Row>
-          )}
+          <Row style={{ flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
+            {IDEAS.filter((i) => !list.some((c) => c.name.toLowerCase() === i.toLowerCase())).slice(0, 6).map((i) => (
+              <SavedChip key={i} label={`+ ${i}`} onPress={() => add(i)} />
+            ))}
+          </Row>
         </>
-      )}
-
-      {chosen && (
-        <View style={{ marginTop: 4 }}>
-          <P style={{ marginBottom: 10 }}>Order “{chosen.name}”:</P>
-          <ShopButtons product={chosen.name} />
-          <Button small kind="ghost" icon="restaurant" label={`Find “${chosen.name}” on Swiggy restaurants`} onPress={() => openLink(FOOD_ORDER_URL(chosen.name))} style={{ marginTop: 10, backgroundColor: '#fff' }} />
-        </View>
       )}
     </Card>
   );
