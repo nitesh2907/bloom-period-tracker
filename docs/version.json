@@ -1,9 +1,9 @@
 {
-  "latestVersion": "1.0.4",
+  "latestVersion": "1.0.5",
   "message": "New Insights tab with charts of your cycle, period length, pain trend and top symptoms. Swipe left or right to move between pages.",
   "mandatory": false,
-  "androidUrl": "https://bloom-period-tracker.pages.dev/bloom.apk?v=1.0.4",
+  "androidUrl": "https://bloom-period-tracker.pages.dev/bloom.apk?v=1.0.5",
   "iosUrl": "https://apps.apple.com/app/id0000000000",
-  "apkSizeMB": 24.4,
-  "apkUrl": "bloom.apk?v=1.0.4"
+  "apkSizeMB": 24.5,
+  "apkUrl": "bloom.apk?v=1.0.5"
 }
