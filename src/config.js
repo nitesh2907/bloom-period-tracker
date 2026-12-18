@@ -31,8 +31,6 @@ export const FOOD_APPS = [
 
 // Shown once in a "What's new" popup after she updates to this version.
 export const WHATS_NEW = [
-  'Save your favourite snacks & food – tap one to see its rates on Zomato or Swiggy.',
-  'Your period now ends by itself after your set number of days (you can still stop it early).',
-  'A notification when your period is over, with how many days until the next one.',
-  'Bloom checks for new versions whenever you open it.',
+  'New Insights tab: your cycle lengths, period length, pain trend and top symptoms in simple charts.',
+  'Swipe left or right to move between pages – no need to tap the buttons.',
 ];

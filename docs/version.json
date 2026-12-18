@@ -1,6 +1,6 @@
 {
   "latestVersion": "1.0.4",
-  "message": "Save your snacks & food and see their rates on Zomato/Swiggy, period ends automatically after your set days (or stop it early), period-over notification with days to your next period, What's new screen.",
+  "message": "New Insights tab with charts of your cycle, period length, pain trend and top symptoms. Swipe left or right to move between pages.",
   "mandatory": false,
   "androidUrl": "https://bloom-period-tracker.pages.dev/bloom.apk?v=1.0.4",
   "iosUrl": "https://apps.apple.com/app/id0000000000",

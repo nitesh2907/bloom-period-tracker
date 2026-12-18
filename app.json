@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bloom",
     "slug": "bloom-period-tracker",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.niteshkumar.bloom",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#FDE5E9",
         "foregroundImage": "./assets/android-icon-foreground.png",
